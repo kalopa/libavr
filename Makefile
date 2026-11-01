@@ -53,8 +53,7 @@ ASRCS=	reset.S watchdog.S wdenable.S \
 	sioint.S pktint.S \
 	spi_irq.S anastart.S anaread.S \
 	bootstrap.S
-#CSRCS=	event.c sioget.c sioput.c spi.c analog.c pid.c
-CSRCS=	event.c sioget.c sioput.c pid.c
+CSRCS=	event.c sioget.c sioput.c spi.c analog.c pid.c
 OBJS=	$(ASRCS:.S=.o) $(CSRCS:.c=.o)
 LIB=	libavr.$(DEVICE).a
 

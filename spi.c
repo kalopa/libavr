@@ -38,6 +38,40 @@
 #include <avr/io.h>
 #include <libavr.h>
 
+#if defined(__AVR_XMEGA__)
+/*
+ * The tinyAVR/megaAVR 0/1/2-series SPI0. Host (master) mode at the
+ * system clock / 16 (1.25MHz at 20MHz, 625kHz at 10MHz), mode 0. SSD
+ * stops the SS pin from dropping us into client mode, so the chip select
+ * can be any pin (see _setss()). As on the ATmega, setting up the pins
+ * (MOSI and SCK as outputs, and the PORTMUX route) is left to the board's
+ * ioinit code, as some boards use those pins for other things.
+ */
+void
+spi_init()
+{
+	SPI0.CTRLB = SPI_SSD_bm;
+	SPI0.CTRLA = SPI_MASTER_bm | SPI_PRESC_DIV16_gc | SPI_ENABLE_bm;
+}
+
+/*
+ * Send and receive a byte over the SPI bus. Give up after 64,000 tries
+ * (tens of milliseconds) if the transfer never completes. Reading
+ * INTFLAGS and then DATA clears the IF flag.
+ */
+int
+spi_byte(uchar_t byte)
+{
+	unsigned int i;
+
+	SPI0.DATA = byte;
+	for (i = 0; i < 64000 && (SPI0.INTFLAGS & SPI_IF_bm) == 0; i++)
+		;
+	if (i == 64000)
+		return(-1);
+	return(SPI0.DATA & 0xff);
+}
+#else
 /*
  * Initialize the SPI circuit in the Atmel chip. We are running at a speed
  * of 1MHz with interrupts enabled.
@@ -64,3 +98,4 @@ spi_byte(uchar_t byte)
 		return(-1);
 	return(SPDR & 0xff);
 }
+#endif
