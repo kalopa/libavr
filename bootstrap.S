@@ -285,7 +285,11 @@ _bootstrap:
 ; Dump?
 .chkd:
 	cpi	r24,'D'
+#if defined(__AVR_XMEGA__)
+	brne	.chkn					; No 'M' command - skip it
+#else
 	brne	.chkm					; No, try the next option
+#endif
 	rcall	.get_hex8				; Get the block address
 	brcs	.error
 	mov	r31,r24					; Set up the Z register
